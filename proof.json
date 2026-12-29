@@ -1,0 +1,24 @@
+{
+  "format": "Prismwalk v1",
+  "size": [
+    4096,
+    4096
+  ],
+  "sourceLines": 16777216,
+  "sourceBytes": 477446144,
+  "sourceSHA256": "8e217db19e353ad8a8bd2065140190dd37be12424eb05621f6e48b63ab3ab886",
+  "rasterRGB24SHA256": "f51531746e7b71203119cf0202f346cb298d90c5bdc30477c02ffb6510b7e9ac",
+  "executedCalls": 16777216,
+  "distinctPixels": 16777216,
+  "distinctColors": 16777216,
+  "unitTransitions": 16777215,
+  "canvasMoves": {
+    "horizontal": 8388607,
+    "vertical": 8388608
+  },
+  "channelMoves": {
+    "red": 5592319,
+    "green": 5592320,
+    "blue": 5592576
+  }
+}

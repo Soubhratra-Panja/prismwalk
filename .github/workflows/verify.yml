@@ -1,0 +1,55 @@
+name: Verify Prismwalk
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --test tests.cjs
+      - run: node generate.cjs
+      - run: node verify.cjs --check
+      - run: python3 crosscheck.py
+      - working-directory: build
+        run: zip -q prismwalk-program.zip prismwalk.js report.json prismwalk.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-drawing
+          path: |
+            build/prismwalk-program.zip
+            build/prismwalk.png
+            build/report.json
+          retention-days: 14
+          compression-level: 0
+  publish:
+    needs: audit
+    if: github.event_name == 'push' && github.repository == 'Soubhratra-Panja/prismwalk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-drawing
+      - name: Publish the first verified edition once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then exit 0; fi
+          gh release create v1.0.0 --target "$GITHUB_SHA" \
+            --title 'Prismwalk 1.0 · The complete RGB walk' \
+            --notes '16,777,216 generated JavaScript drawing calls, one per RGB color. The program archive includes the 4096 × 4096 PNG and the verification report. Use the runner from the source repository to execute the drawing. The extracted JS file is 477,446,144 bytes.' \
+            prismwalk-program.zip prismwalk.png report.json

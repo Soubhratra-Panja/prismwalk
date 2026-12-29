@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111214" />
+    <meta
+      name="description"
+      content="Travel through every 24-bit RGB color. Find an exact pixel, trace its code, and export a palette for your next design."
+    />
+    <meta property="og:image" content="https://soubhratra-panja.github.io/prismwalk/preview.jpg" />
+    <title>Prismwalk — Interactive RGB atlas</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="studio.css" />
+    <script src="curve.js" defer></script>
+    <script src="studio.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="copy-icon" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="3" />
+        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+      </symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4" /></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24">
+        <path d="M3 6h2q3 0 6 6t6 6h4m-3-3 3 3-3 3M3 18h2q2 0 4-3M14 8q1-2 3-2h4m-3-3 3 3-3 3" />
+      </symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path d="m10 14 4-4m-7 0-3 3a5 5 0 0 0 7 7l3-3m3-3 3-3a5 5 0 0 0-7-7l-3 3" />
+      </symbol>
+      <symbol id="path" viewBox="0 0 24 24"><path d="M4 20v-6h6v6h10V10h-6V4h6M10 4H4v6" /></symbol>
+    </svg>
+    <header>
+      <div class="shell bar">
+        <div class="brand"><img src="mark.svg" alt="" width="32" height="32" />Prismwalk</div>
+        <p>RGB atlas</p>
+        <nav>
+          <button id="guide">How it works</button
+          ><a class="button" href="https://github.com/Soubhratra-Panja/prismwalk"
+            >GitHub <svg><use href="#out" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <noscript>Turn on JavaScript to explore the atlas.</noscript>
+      <div class="desk">
+        <section class="atlas">
+          <div class="row section-title">
+            <h1>Color atlas</h1>
+            <span class="meta" id="coords"></span>
+          </div>
+          <div class="frame" id="frame">
+            <canvas
+              id="map"
+              width="512"
+              height="512"
+              tabindex="0"
+              aria-label="Color atlas. Select a pixel or use the arrow keys to move one pixel."
+            ></canvas>
+            <canvas id="trace" width="1024" height="1024" aria-hidden="true"></canvas>
+            <div id="target" aria-hidden="true"></div>
+            <div class="loupe" id="hover" hidden></div>
+          </div>
+          <div class="row mapbar">
+            <div class="zoom" aria-label="Zoom level">
+              <button data-z="1">1×</button><button data-z="4">4×</button><button data-z="16">16×</button
+              ><button data-z="128">128×</button>
+            </div>
+            <button id="pathToggle" title="Show the path through this tile" aria-pressed="false">
+              <svg><use href="#path" /></svg>Trace
+            </button>
+          </div>
+        </section>
+        <div class="tools">
+          <section class="selection">
+            <div class="row section-title">
+              <h2>Selected color</h2>
+              <div class="actions">
+                <button id="random">
+                  <svg><use href="#shuffle" /></svg>Shuffle
+                </button>
+                <button id="share" title="Copy link to this color" aria-label="Copy link to this color">
+                  <svg><use href="#link" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="swatch" id="swatch">
+              <div class="row">
+                <span class="micro">HEX</span><span class="micro" id="swatchInfo">sRGB</span>
+              </div>
+              <div class="row">
+                <form id="search">
+                  <input
+                    type="text"
+                    aria-label="Hex color"
+                    id="hex"
+                    maxlength="7"
+                    spellcheck="false"
+                    autocomplete="off"
+                    required
+                    pattern="#?([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})"
+                    title="Enter three or six hexadecimal digits and press Enter"
+                  />
+                </form>
+                <button id="copy" aria-label="Copy hex color" title="Copy hex color">
+                  <svg><use href="#copy-icon" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="sliders">
+              <label
+                >R <input type="range" min="0" max="255" id="r" aria-label="Red" /><output
+                  for="r"
+                ></output
+              ></label>
+              <label
+                >G <input type="range" min="0" max="255" id="g" aria-label="Green" /><output
+                  for="g"
+                ></output
+              ></label>
+              <label
+                >B <input type="range" min="0" max="255" id="b" aria-label="Blue" /><output
+                  for="b"
+                ></output
+              ></label>
+            </div>
+            <button id="save" class="primary">+ Add to palette</button>
+          </section>
+          <section class="playback">
+            <div class="row">
+              <h2>Drawing program</h2>
+              <button id="block" title="Download this block of 65,536 JavaScript calls">
+                <svg><use href="#download" /></svg>Block <span id="blockNum"></span>
+              </button>
+            </div>
+            <div class="code"><code id="line"></code></div>
+            <div class="row transport">
+              <button id="prev" aria-label="Previous line">‹</button>
+              <button id="play" aria-label="Play color tour" title="Play a sampled tour">
+                <svg viewBox="0 0 24 24">
+                  <path id="playIcon" fill="currentColor" d="M7 4 20 12 7 20Z" />
+                </svg>
+              </button>
+              <button id="next" aria-label="Next line">›</button>
+              <input type="range" min="1" max="16777216" id="step" aria-label="Drawing line" />
+            </div>
+            <div class="row record">
+              <form id="jump">
+                <label
+                  >Line
+                  <input
+                    id="number"
+                    type="text"
+                    aria-label="Go to line"
+                    inputmode="numeric"
+                    required
+                    maxlength="10"
+                    autocomplete="off"
+                /></label>
+              </form>
+              <span>of 16,777,216</span>
+            </div>
+          </section>
+          <section class="palette">
+            <div class="row">
+              <h2>Palette <span id="paletteCount"></span></h2>
+              <button id="export">
+                <svg><use href="#download" /></svg>Export CSS
+              </button>
+            </div>
+            <div id="colors"></div>
+            <p id="contrast"></p>
+          </section>
+        </div>
+      </div>
+      <footer class="row">
+        <span>4,096 × 4,096 pixels <b>·</b> 24-bit RGB</span>
+        <a href="https://github.com/Soubhratra-Panja/prismwalk/releases/tag/v1.0.0"
+          >Full program &amp; PNG <svg><use href="#out" /></svg
+        ></a>
+        <a href="proof.json"
+          >Verification report <svg><use href="#out" /></svg
+        ></a>
+      </footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog">
+        <div class="row">
+          <h2>One walk, two maps</h2>
+          <button aria-label="Close">×</button>
+        </div>
+      </form>
+      <p>
+        Every line places one color on the canvas. Two Hilbert curves pair the flat canvas with a cube of
+        red, green and blue. Each step moves one pixel and changes one channel by one level.
+      </p>
+      <h3>Find a color</h3>
+      <p>
+        Click or drag on the atlas. Type a hex value or line number and press Enter to jump. Use the
+        arrow keys on the map to move by one pixel. Zoom follows the selected tile.
+      </p>
+      <h3>See the path</h3>
+      <p>
+        Trace outlines the order of 32 × 32 regions. At 128× it shows every step. Play samples the walk
+        for a quick tour. Use the side arrows to step through each exact command.
+      </p>
+      <h3>Build a palette</h3>
+      <p>
+        Pick a swatch to inspect it or use × to remove it. The ratio compares your selection with the
+        first swatch. Export up to eight colors as CSS variables. Palette edits stay in this browser when
+        storage is available.
+      </p>
+      <h3>Check the program</h3>
+      <p>
+        The code is generated. Each numbered block contains 65,536 lines and needs a
+        <code>paint</code> function. The full runner checks all 256 blocks, including the steps between
+        them.
+      </p>
+      <a href="https://github.com/Soubhratra-Panja/prismwalk#reproduce-the-drawing"
+        >Read the method on GitHub ↗</a
+      >
+    </dialog>
+    <div id="notice" hidden role="status"></div>
+  </body>
+</html>
